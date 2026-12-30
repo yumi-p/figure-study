@@ -1,0 +1,2543 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FIGURE STUDY</title>
+<style>
+:root{
+  --bg:#efebe3;
+  --surface:#f5f2eb;
+  --paper:#faf8f3;
+  --paper-pure:#fcfbf8;
+  --paper-2:#f1ece2;
+  --paper-3:#e5ded0;
+  --ink:#2f2d28;
+  --muted:#8e8679;
+  --frame-line:#c8c2b7;
+  --line:#d5cec1;
+  --edge:#c7bfb0;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:Georgia,"Times New Roman","Songti SC","Noto Serif SC",serif;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:100;
+  opacity:.026;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+button,label{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+button:disabled{cursor:default}
+button:focus-visible,label:focus-visible{outline:1px solid var(--muted);outline-offset:4px}
+
+/* Sticky Header */
+header{
+  position:sticky;
+  top:0;
+  z-index:30;
+  height:72px;
+  padding:0 5.5vw;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:rgba(239,235,227,.92);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+}
+.brand{
+  font-size:12px;
+  letter-spacing:.26em;
+  color:var(--ink);
+  white-space:nowrap;
+  user-select:none;
+}
+.nav{
+  display:flex;
+  align-items:center;
+  gap:28px;
+}
+.nav-btn{
+  position:relative;
+  font-size:11px;
+  letter-spacing:.22em;
+  color:var(--muted);
+  padding:8px 0;
+  transition:color .22s ease;
+}
+.nav-btn:hover{color:var(--ink)}
+.nav-btn.active{color:var(--ink)}
+.nav-btn::after{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  height:1px;
+  background:var(--ink);
+  transform:scaleX(0);
+  transform-origin:center;
+  transition:transform .28s cubic-bezier(.22,1,.36,1);
+}
+.nav-btn.active::after{transform:scaleX(1)}
+
+/* Views */
+main{
+  width:min(1140px,92vw);
+  margin:0 auto;
+}
+.view{
+  display:none;
+  opacity:0;
+}
+.view.active{
+  display:block;
+  animation:fadeUp .26s cubic-bezier(.22,1,.36,1) forwards;
+}
+.view.active.no-fade{
+  display:block;
+  opacity:1;
+  animation:none;
+}
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(6px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.section-label{
+  font-size:11px;
+  letter-spacing:.22em;
+  color:var(--muted);
+  user-select:none;
+}
+
+/* ============================================================
+   1. TODAY TAB (standalone, centered quiet desk)
+   ============================================================ */
+.today-view.active{
+  min-height:calc(100vh - 72px);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:28px 0 64px;
+}
+.today-head{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:44px;
+}
+.triptych-wrap{
+  width:100%;
+  display:flex;
+  justify-content:center;
+  padding:12px 0 8px;
+}
+.triptych{
+  width:min(700px,100%);
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(14px,4vw,46px);
+  align-items:start;
+}
+.slot-shell{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+.slot{
+  position:relative;
+  width:100%;
+  aspect-ratio:4/5;
+  cursor:pointer;
+}
+.slot-frame{
+  position:absolute;
+  inset:0;
+  border:1px solid var(--frame-line);
+  background:rgba(252,251,248,.66);
+  display:grid;
+  place-items:center;
+  transition:border-color .2s ease,background .2s ease;
+}
+.slot:hover .slot-frame{
+  border-color:#9e9688;
+  background:rgba(252,251,248,.94);
+}
+.triptych-wrap.dragover .slot-frame{
+  border-color:var(--ink);
+  background:rgba(252,251,248,.96);
+}
+.slot-plus{
+  width:18px;
+  height:18px;
+  stroke:#3d3a34;
+  stroke-width:1.05;
+  fill:none;
+  pointer-events:none;
+  transition:transform .2s ease;
+}
+.slot:hover .slot-plus{transform:scale(1.08)}
+
+.slot-pile{
+  position:absolute;
+  inset:0;
+  z-index:2;
+  transform-origin:center center;
+  transition:transform .26s cubic-bezier(.22,1,.36,1),opacity .26s ease;
+  will-change:transform;
+}
+.slot:hover .slot-pile:not(.gathering){
+  transform:translateY(-4px);
+}
+.slot-pile.gathering{
+  transition:transform .56s cubic-bezier(.22,1,.36,1),filter .45s ease;
+}
+.slot-pile.elevated{
+  z-index:12;
+  filter:drop-shadow(0 16px 22px rgba(46,38,26,.22));
+}
+
+.slot-extra-num{
+  margin-top:16px;
+  height:14px;
+  font-size:10px;
+  letter-spacing:.14em;
+  color:var(--muted);
+  font-variant-numeric:tabular-nums;
+  line-height:14px;
+  transition:opacity .2s ease;
+}
+
+/* Shared staggered 2D paper pile (Slot 3 overflow + ARCHIVE grid) */
+.deck{
+  --w:160px;
+  position:relative;
+  width:var(--w);
+  aspect-ratio:4/5;
+  cursor:pointer;
+  transition:transform .28s cubic-bezier(.22,1,.36,1);
+}
+.deck:hover{transform:translateY(-4px)}
+.deck:active{transform:translateY(-1px)}
+
+.pile-body{
+  position:relative;
+  width:100%;
+  height:100%;
+}
+.pile-shadow{
+  position:absolute;
+  left:2%;
+  right:-3%;
+  bottom:-10px;
+  height:18px;
+  border-radius:50%;
+  background:radial-gradient(ellipse at center,rgba(54,46,35,.22) 0%,rgba(54,46,35,.06) 54%,transparent 78%);
+  filter:blur(4px);
+  pointer-events:none;
+  z-index:0;
+}
+.pile-sheet{
+  position:absolute;
+  inset:0;
+  background:var(--paper);
+  border:1px solid #cfc7b9;
+  box-shadow:0 1px 3px rgba(58,49,36,.09);
+  pointer-events:none;
+}
+.pile-edge-band{
+  position:absolute;
+  left:2px;
+  right:-1px;
+  top:calc(100% - 2px);
+  height:var(--edge-h,0px);
+  background:repeating-linear-gradient(
+    to bottom,
+    #f6f2ea 0px,
+    #f6f2ea 1.2px,
+    #cdc4b5 1.2px,
+    #cdc4b5 2px,
+    #ebe4d8 2px,
+    #ebe4d8 3px
+  );
+  border-left:1px solid #c9c0b2;
+  border-right:1px solid #bbb1a1;
+  border-bottom:1px solid #afa595;
+  box-shadow:0 4px 10px rgba(54,46,35,.12);
+  pointer-events:none;
+}
+.pile-top{
+  position:absolute;
+  inset:0;
+  background:var(--paper);
+  border:1px solid #cac2b3;
+  padding:6px;
+  box-shadow:0 3px 10px rgba(58,49,36,.12);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.pile-top img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  background:#f4f0e7;
+  pointer-events:none;
+}
+
+.progress{
+  margin-top:30px;
+  font-size:12px;
+  letter-spacing:.2em;
+  color:var(--muted);
+  font-variant-numeric:tabular-nums;
+  transition:color .25s ease;
+}
+.progress.done{color:var(--ink)}
+
+.today-actions{
+  margin-top:22px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  flex-wrap:wrap;
+}
+.upload{
+  border:1px dashed #a9a192;
+  background:transparent;
+  padding:11px 24px;
+  font-size:12px;
+  letter-spacing:.14em;
+  color:var(--ink);
+  cursor:pointer;
+  transition:background .2s ease,border-color .2s ease,opacity .2s ease;
+}
+.upload:hover{
+  background:rgba(218,211,199,.45);
+  border-color:var(--ink);
+}
+.upload input{display:none}
+
+.stack-btn{
+  border:1px solid var(--line);
+  background:rgba(250,248,243,.45);
+  padding:11px 24px;
+  font-size:12px;
+  letter-spacing:.14em;
+  color:#8f877a;
+  transition:background .22s ease,border-color .22s ease,color .22s ease,opacity .22s ease;
+}
+.stack-btn:disabled{
+  opacity:.42;
+  border-color:#d8d2c6;
+  background:transparent;
+  color:#a8a093;
+}
+.stack-btn:not(:disabled){
+  border-color:#b2aa9b;
+  color:var(--ink);
+}
+.stack-btn.ready:not(:disabled){
+  border-color:var(--ink);
+  background:var(--paper);
+  color:var(--ink);
+}
+.stack-btn:not(:disabled):hover{
+  background:#e6dfd2;
+  border-color:var(--ink);
+}
+
+/* ============================================================
+   2. ARCHIVE TAB (index grid + day detail inspector)
+   ============================================================ */
+.archive-index{
+  padding:36px 0 88px;
+}
+.archive-head{
+  margin-bottom:38px;
+}
+.archive-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:48px 32px;
+  align-items:start;
+}
+.day-card{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  width:100%;
+  text-align:center;
+}
+.day-card .deck{
+  --w:min(100%,154px);
+}
+.day-meta{
+  margin-top:36px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:5px;
+}
+.day-date{
+  font-size:12px;
+  letter-spacing:.1em;
+  color:var(--ink);
+  font-variant-numeric:tabular-nums;
+}
+.day-num{
+  font-size:11px;
+  letter-spacing:.14em;
+  color:var(--muted);
+  font-variant-numeric:tabular-nums;
+}
+.archive-empty{
+  grid-column:1/-1;
+  text-align:center;
+  padding:72px 0;
+  color:#aca395;
+  font-size:13px;
+  letter-spacing:.2em;
+}
+
+/* ============================================================
+   3. REUSABLE INSPECTOR (TOTAL + ARCHIVE DAY DETAIL)
+   ============================================================ */
+.inspector{
+  min-height:calc(100vh - 72px);
+  display:flex;
+  flex-direction:column;
+  padding:22px 0 56px;
+}
+.inspector-bar{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  min-height:34px;
+  margin-bottom:10px;
+}
+.inspector-left{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.inspector-center{
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  font-size:12px;
+  letter-spacing:.16em;
+  color:var(--ink);
+  font-variant-numeric:tabular-nums;
+  pointer-events:none;
+}
+.back-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:11px;
+  letter-spacing:.2em;
+  color:var(--muted);
+  padding:6px 0;
+  transition:color .2s ease;
+}
+.back-btn:hover{color:var(--ink)}
+
+/* Segmented icon-only mode toggle (3D Stack vs Flat Gallery) */
+.mode-toggle{
+  display:inline-flex;
+  align-items:center;
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:2px;
+  background:rgba(250,248,243,.55);
+}
+.mode-btn{
+  width:30px;
+  height:26px;
+  border-radius:999px;
+  display:grid;
+  place-items:center;
+  color:var(--muted);
+  transition:background .2s ease,color .2s ease;
+}
+.mode-btn:hover{color:var(--ink)}
+.mode-btn.active{
+  background:var(--paper);
+  color:var(--ink);
+  box-shadow:0 1px 3px rgba(54,46,35,.12);
+}
+.mode-btn svg{
+  width:14px;
+  height:14px;
+  stroke:currentColor;
+  stroke-width:1.35;
+  fill:none;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+/* 3D Stack Panel */
+.stack-panel{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+.stack-stage{
+  position:relative;
+  width:100vw;
+  margin-left:calc(50% - 50vw);
+  height:min(64vh,560px);
+  min-height:360px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  perspective:1400px;
+  perspective-origin:50% 48%;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+  cursor:grab;
+  overflow:visible;
+}
+.stack-stage.dragging{cursor:grabbing}
+.stack-stage.empty{cursor:default}
+
+.shelf-line{
+  position:absolute;
+  left:50%;
+  width:min(460px,82vw);
+  height:1px;
+  transform:translateX(-50%);
+  background:linear-gradient(to right,transparent,var(--line) 18%,var(--line) 82%,transparent);
+  opacity:0;
+  transition:opacity .35s ease;
+  pointer-events:none;
+}
+.shelf-line.visible{opacity:.9}
+
+.monolith-wrap{
+  transform-style:preserve-3d;
+  transform:scale(var(--fit-scale,1));
+}
+.monolith{
+  --w:220px;
+  --h:275px;
+  --d:0px;
+  position:relative;
+  width:0;
+  height:0;
+  transform-style:preserve-3d;
+  transform:rotateX(56deg) rotateZ(32deg);
+}
+.monolith.smooth{
+  transition:transform .66s cubic-bezier(.22,1,.36,1);
+}
+
+.stack-floor-shadow{
+  position:absolute;
+  left:0;
+  top:0;
+  width:calc(var(--w) + 74px);
+  height:calc(var(--h) + 74px);
+  margin-left:calc((var(--w) + 74px) / -2);
+  margin-top:calc((var(--h) + 74px) / -2);
+  transform:translateZ(var(--floor-z,-2px));
+  background:radial-gradient(ellipse at 52% 52%,rgba(48,40,28,.24) 0%,rgba(48,40,28,.12) 45%,rgba(48,40,28,.02) 69%,transparent 77%);
+  filter:blur(11px);
+  pointer-events:none;
+}
+.stack-floor-ao{
+  position:absolute;
+  left:0;
+  top:0;
+  width:calc(var(--w) + 22px);
+  height:calc(var(--h) + 22px);
+  margin-left:calc((var(--w) + 22px) / -2);
+  margin-top:calc((var(--h) + 22px) / -2);
+  transform:translateZ(var(--ao-z,-1px));
+  background:rgba(48,40,28,.15);
+  filter:blur(5px);
+  pointer-events:none;
+}
+.empty-monolith-outline{
+  position:absolute;
+  left:0;
+  top:0;
+  width:var(--w);
+  height:var(--h);
+  margin-left:calc(var(--w) / -2);
+  margin-top:calc(var(--h) / -2);
+  border:1px solid var(--frame-line);
+  background:rgba(252,251,248,.34);
+  display:grid;
+  place-items:center;
+}
+.empty-monolith-outline::after{
+  content:"";
+  width:22px;
+  height:1px;
+  background:#b4ab9c;
+}
+
+.slab-layer-group{
+  position:absolute;
+  left:0;
+  top:0;
+  width:0;
+  height:0;
+  transform-style:preserve-3d;
+}
+.slab{
+  position:absolute;
+  left:0;
+  top:0;
+  width:0;
+  height:0;
+  transform-style:preserve-3d;
+  --sh:2.4px;
+}
+.slab.interactive-card{
+  cursor:grab;
+  pointer-events:auto;
+  transition:transform .42s cubic-bezier(.22,1,.36,1);
+}
+.slab.interactive-card.dragging-card{
+  cursor:grabbing;
+  transition:none;
+}
+.slab.interactive-card.restacking{
+  transition:transform .52s cubic-bezier(.22,1,.36,1);
+}
+
+.slab-face{
+  position:absolute;
+  left:0;
+  top:0;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  transform-style:flat;
+  pointer-events:none;
+}
+.slab-top{
+  width:var(--w);
+  height:var(--h);
+  margin-left:calc(var(--w) / -2);
+  margin-top:calc(var(--h) / -2);
+  transform:translateZ(calc(var(--sh) / 2));
+  background:var(--slab-top-bg,var(--paper));
+  border:1px solid var(--slab-border,#cdc5b7);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.45);
+}
+.slab-top.is-hero{
+  background:var(--paper);
+  border:1px solid #c6beb0;
+  padding:10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.72);
+  transition:border-color .2s ease;
+}
+.slab-top.is-hero.clickable{
+  pointer-events:auto;
+  cursor:grab;
+}
+.slab.interactive-card.dragging-card .slab-top.is-hero{
+  cursor:grabbing;
+  border-color:#9b9283;
+}
+.slab.interactive-card:not(.dragging-card):hover .slab-top.is-hero{
+  border-color:#9e9586;
+}
+.slab-top.is-hero img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  background:#f4f0e7;
+  pointer-events:none;
+  -webkit-user-drag:none;
+}
+
+.slab-card-shadow{
+  position:absolute;
+  left:0;
+  top:0;
+  width:calc(var(--w) + 26px);
+  height:calc(var(--h) + 26px);
+  margin-left:calc((var(--w) + 26px) / -2);
+  margin-top:calc((var(--h) + 26px) / -2);
+  transform:translateZ(calc(var(--sh) / -2 - 1px));
+  background:radial-gradient(ellipse at center,rgba(46,38,26,.28) 0%,rgba(46,38,26,.11) 54%,transparent 76%);
+  filter:blur(8px);
+  pointer-events:none;
+}
+
+.slab-bottom{
+  width:var(--w);
+  height:var(--h);
+  margin-left:calc(var(--w) / -2);
+  margin-top:calc(var(--h) / -2);
+  transform:rotateX(180deg) translateZ(calc(var(--sh) / 2));
+  background:#dbd3c4;
+  border:1px solid #bbb1a0;
+}
+.slab-side{
+  background-color:#ece6da;
+  background-size:100% 100%;
+  background-repeat:no-repeat;
+  box-shadow:inset 0 .5px 0 rgba(255,255,255,.45),inset 0 -.6px 0 rgba(78,66,50,.22);
+}
+.slab-front{
+  width:var(--w);
+  height:var(--sh);
+  margin-left:calc(var(--w) / -2);
+  margin-top:calc(var(--sh) / -2);
+  transform:rotateX(-90deg) translateZ(calc(var(--h) / 2));
+  filter:brightness(1.01);
+}
+.slab-back{
+  width:var(--w);
+  height:var(--sh);
+  margin-left:calc(var(--w) / -2);
+  margin-top:calc(var(--sh) / -2);
+  transform:rotateZ(180deg) rotateX(-90deg) translateZ(calc(var(--h) / 2));
+  filter:brightness(.80);
+}
+.slab-right{
+  width:var(--h);
+  height:var(--sh);
+  margin-left:calc(var(--h) / -2);
+  margin-top:calc(var(--sh) / -2);
+  transform:rotateZ(-90deg) rotateX(-90deg) translateZ(calc(var(--w) / 2));
+  filter:brightness(.87);
+}
+.slab-left{
+  width:var(--h);
+  height:var(--sh);
+  margin-left:calc(var(--h) / -2);
+  margin-top:calc(var(--sh) / -2);
+  transform:rotateZ(90deg) rotateX(-90deg) translateZ(calc(var(--w) / 2));
+  filter:brightness(.94);
+}
+
+.drop-cast-shadow{
+  position:absolute;
+  left:0;
+  top:0;
+  width:calc(var(--w) + 28px);
+  height:calc(var(--h) + 28px);
+  margin-left:calc((var(--w) + 28px) / -2);
+  margin-top:calc((var(--h) + 28px) / -2);
+  background:radial-gradient(ellipse at center,rgba(42,34,24,.34) 0%,rgba(42,34,24,.16) 52%,transparent 76%);
+  filter:blur(12px);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .52s ease,transform .76s cubic-bezier(.22,1,.36,1);
+}
+.incoming-bundle{
+  position:absolute;
+  left:0;
+  top:0;
+  width:0;
+  height:0;
+  transform-style:preserve-3d;
+  transition:transform .82s cubic-bezier(.22,1,.36,1);
+  pointer-events:none;
+}
+
+/* Angle controls + 归位 pill */
+.total-controls{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  margin-top:10px;
+  min-height:34px;
+}
+.angle-btn{
+  width:34px;
+  height:34px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  border:1px solid transparent;
+  color:var(--muted);
+  transition:color .2s ease,border-color .2s ease,background .2s ease;
+}
+.angle-btn:hover{color:var(--ink)}
+.angle-btn.active{
+  color:var(--ink);
+  border-color:var(--line);
+  background:rgba(250,248,243,.7);
+}
+.angle-btn svg{
+  width:15px;
+  height:15px;
+  stroke:currentColor;
+  stroke-width:1.3;
+  fill:none;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.ctrl-sep{
+  width:1px;
+  height:14px;
+  background:var(--line);
+  margin:0 2px;
+  opacity:.7;
+}
+.restack-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  height:32px;
+  padding:0 14px;
+  border-radius:999px;
+  border:1px solid var(--ink);
+  background:rgba(250,248,243,.85);
+  color:var(--ink);
+  font-size:11px;
+  letter-spacing:.16em;
+  transition:background .2s ease,border-color .2s ease,color .2s ease,opacity .22s ease;
+}
+.restack-btn:hover:not(:disabled){background:#e6dfd2}
+.restack-btn:disabled{
+  opacity:.3;
+  border-color:var(--line);
+  background:transparent;
+  color:var(--muted);
+}
+.restack-btn svg{
+  width:12px;
+  height:12px;
+  stroke:currentColor;
+  stroke-width:1.4;
+  fill:none;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+/* Flat Gallery Panel (pure 4:5 mats, zero filenames/labels/numbers) */
+.gallery-panel{
+  width:100%;
+  padding:24px 0 18px;
+}
+.gallery-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:22px;
+}
+.gallery-tile{
+  display:block;
+  width:100%;
+  aspect-ratio:4/5;
+  background:var(--paper);
+  border:1px solid #d5cec0;
+  padding:8px;
+  cursor:pointer;
+  transition:transform .22s cubic-bezier(.22,1,.36,1),border-color .2s ease,box-shadow .22s ease;
+}
+.gallery-tile:hover{
+  transform:translateY(-3px);
+  border-color:#a59c8d;
+  box-shadow:0 8px 20px rgba(54,46,35,.10);
+}
+.gallery-tile img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  background:#f4f0e7;
+}
+.gallery-empty{
+  grid-column:1/-1;
+  text-align:center;
+  padding:72px 0;
+  color:#aca395;
+  font-size:13px;
+  letter-spacing:.2em;
+}
+
+/* Shared quiet footer meta */
+.inspector-meta{
+  margin-top:22px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:6px;
+}
+.meta-num{
+  font-size:32px;
+  font-weight:400;
+  line-height:1;
+  letter-spacing:.04em;
+  color:var(--ink);
+  font-variant-numeric:tabular-nums;
+}
+.meta-span{
+  font-size:11px;
+  letter-spacing:.14em;
+  color:var(--muted);
+  font-variant-numeric:tabular-nums;
+  min-height:14px;
+}
+
+/* Lightbox Viewer */
+.overlay{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(46,42,36,.72);
+  backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);
+  z-index:60;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+.overlay.open{display:flex}
+.viewer{
+  width:min(760px,95vw);
+  max-height:92vh;
+  display:flex;
+  flex-direction:column;
+  background:var(--surface);
+  border:1px solid var(--line);
+  padding:20px 26px 24px;
+  box-shadow:0 24px 70px rgba(24,20,16,.34);
+}
+.viewer-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:12px;
+  letter-spacing:.18em;
+  font-variant-numeric:tabular-nums;
+}
+.viewer-actions{
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+.icon-del{
+  width:28px;
+  height:28px;
+  display:grid;
+  place-items:center;
+  color:var(--muted);
+  opacity:.55;
+  transition:opacity .2s ease,color .2s ease;
+}
+.icon-del:hover{opacity:1;color:var(--ink)}
+.icon-del.armed{opacity:1;color:#9b4538}
+.icon-del svg{
+  width:15px;
+  height:15px;
+  stroke:currentColor;
+  stroke-width:1.4;
+  fill:none;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.close{
+  width:30px;
+  height:30px;
+  display:grid;
+  place-items:center;
+  font-size:24px;
+  font-weight:300;
+  line-height:1;
+  color:var(--ink);
+  opacity:.75;
+  transition:opacity .18s ease;
+}
+.close:hover{opacity:1}
+.photo-wrap{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  margin:18px 0 16px;
+  min-height:0;
+}
+.photo-frame{
+  flex:1;
+  min-width:0;
+  height:min(58vh,560px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:var(--paper);
+  border:1px solid #dbd4c7;
+  padding:14px;
+}
+.photo-frame img{
+  max-width:100%;
+  max-height:100%;
+  object-fit:contain;
+  display:block;
+}
+.arrow{
+  flex-shrink:0;
+  border:1px solid #dcd5c9;
+  border-radius:50%;
+  width:38px;
+  height:38px;
+  display:grid;
+  place-items:center;
+  background:var(--paper);
+  font-size:20px;
+  line-height:1;
+  color:var(--ink);
+  transition:background .18s ease,border-color .18s ease;
+}
+.arrow:hover{background:#ece6db;border-color:var(--muted)}
+.thumbs{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding:4px 2px 6px;
+  justify-content:safe center;
+  scrollbar-width:thin;
+  scrollbar-color:#c9c1b3 transparent;
+}
+.thumbs button{
+  flex-shrink:0;
+  width:46px;
+  height:58px;
+  padding:2px;
+  border:1px solid transparent;
+  background:var(--paper);
+  opacity:.48;
+  transition:opacity .18s ease,border-color .18s ease;
+}
+.thumbs button:hover{opacity:.8}
+.thumbs button.active{
+  border-color:var(--ink);
+  opacity:1;
+}
+.thumbs img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+
+@media(max-width:900px){
+  .archive-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:42px 24px}
+  .gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+}
+@media(max-width:640px){
+  header{height:62px;padding:0 5vw}
+  .brand{font-size:11px;letter-spacing:.22em}
+  .nav{gap:18px}
+  .nav-btn{font-size:10px;letter-spacing:.18em}
+  main{width:94vw}
+  .today-view.active{padding:18px 0 48px}
+  .today-head{margin-bottom:28px}
+  .triptych{gap:11px}
+  .slot-plus{width:14px;height:14px}
+  .pile-top{padding:4px}
+  .today-actions{gap:10px}
+  .upload,.stack-btn{padding:10px 18px;font-size:11px}
+  .archive-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:38px 20px}
+  .day-card .deck{--w:min(100%,146px)}
+  .gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .gallery-tile{padding:5px}
+  .stack-stage{height:min(56vh,420px);min-height:310px}
+  .inspector-center{font-size:11px;letter-spacing:.12em}
+  .viewer{padding:16px 14px 18px}
+  .photo-frame{height:min(50vh,420px);padding:8px}
+  .arrow{width:32px;height:32px;font-size:18px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">FIGURE STUDY</div>
+  <nav class="nav" aria-label="视图切换">
+    <button class="nav-btn active" data-tab="today" type="button">TODAY</button>
+    <button class="nav-btn" data-tab="archive" type="button">ARCHIVE</button>
+    <button class="nav-btn" data-tab="total" type="button">TOTAL</button>
+  </nav>
+</header>
+
+<main>
+  <!-- 1. TODAY TAB (standalone, no archive grid below) -->
+  <section class="view today-view active" id="viewToday">
+    <div class="today-head">
+      <span class="section-label">TODAY</span>
+    </div>
+
+    <div class="triptych-wrap" id="todayDrop">
+      <div class="triptych" id="triptych"></div>
+    </div>
+
+    <div class="progress" id="progress">00 / 03</div>
+
+    <div class="today-actions">
+      <label class="upload">＋ 添加图片<input id="files" type="file" accept="image/*" multiple></label>
+      <button class="stack-btn" id="stackBtn" type="button" disabled>↑ 叠入总数</button>
+    </div>
+  </section>
+
+  <!-- 2. ARCHIVE TAB (grid index + reusable day detail inspector) -->
+  <section class="view" id="viewArchive">
+    <div class="archive-index" id="archiveIndex">
+      <div class="archive-head">
+        <span class="section-label">ARCHIVE</span>
+      </div>
+      <div class="archive-grid" id="archiveGrid"></div>
+    </div>
+    <div id="archiveDetailMount" style="display:none"></div>
+  </section>
+
+  <!-- 3. TOTAL TAB (reusable inspector) -->
+  <section class="view" id="viewTotal">
+    <div id="totalInspectorMount"></div>
+  </section>
+</main>
+
+<!-- Lightbox Viewer -->
+<div class="overlay" id="overlay">
+  <div class="viewer">
+    <div class="viewer-top">
+      <span id="viewerCount">01 / 01</span>
+      <div class="viewer-actions">
+        <button class="icon-del" id="delBtn" type="button" aria-label="删除当前图片">
+          <svg viewBox="0 0 18 18"><path d="M3.5 5h11"/><path d="M6.8 5V3.5h4.4V5"/><path d="M5.2 5l.6 9.5h6.4L12.8 5"/></svg>
+        </button>
+        <button class="close" id="closeBtn" type="button" aria-label="关闭">×</button>
+      </div>
+    </div>
+    <div class="photo-wrap">
+      <button class="arrow" id="prevBtn" type="button" aria-label="上一张">‹</button>
+      <div class="photo-frame"><img id="largeImg" alt=""></div>
+      <button class="arrow" id="nextBtn" type="button" aria-label="下一张">›</button>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+  </div>
+</div>
+
+<script>
+const DB_NAME = 'figure-study-db';
+const STORE = 'drawings';
+const DAILY_TARGET = 3;
+const MAX_SLABS = 30;
+const BASE_W = 220;
+const BASE_H = 275;
+const SLAB_GAP = 0.04;
+const SHEET_THICK = 2.4;
+const PERSPECTIVE = 1400;
+
+let db = null;
+let allRaw = [];
+let stagedList = [];       // stacked === false
+let stackedList = [];      // stacked !== false
+let archiveRecords = {};   // stackedList grouped by day
+let activeTab = 'today';   // 'today' | 'archive' | 'total'
+let activeArchiveDay = null; // null = index grid, YYYY-MM-DD = day inspector
+let isAnimatingCommit = false;
+
+// Lightbox viewer state
+let activeItems = [];
+let activeIndex = 0;
+let activeScope = ''; // 'STAGED' | 'ALL' | day string
+let delArmedTimer = null;
+
+// Cached procedural cotton-paper edge textures
+const edgeTexCache = new Map();
+
+const $ = id => document.getElementById(id);
+
+function localDayKey(date = new Date()){
+  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+}
+function fmtDate(day){ return day.replace(/-/g,'.'); }
+function pad2(n){ return String(n).padStart(2,'0'); }
+function hashSeed(n){
+  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+}
+function wait(ms){ return new Promise(resolve => setTimeout(resolve, ms)); }
+function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+function calcTotalDepth(count){
+  if (count <= 0) return 0;
+  if (count === 1) return SHEET_THICK;
+  return Math.min(410, SHEET_THICK + (count - 1) * 2.3);
+}
+
+/* ============================================================
+   IndexedDB (100% backward-compatible with v1-v4)
+   ============================================================ */
+function openDB(){
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const d = req.result;
+      if (!d.objectStoreNames.contains(STORE)) {
+        d.createObjectStore(STORE, { keyPath: 'id', autoIncrement: true });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+function dbGetAll(){
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readonly');
+    const req = tx.objectStore(STORE).getAll();
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+function dbAdd(item){
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).add(item);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+}
+function dbMarkStacked(items){
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    const store = tx.objectStore(STORE);
+    for (const it of items) {
+      store.put({ ...it, stacked: true });
+    }
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+}
+function dbDelete(id){
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    tx.objectStore(STORE).delete(id);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+function fileToDataURL(file){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const raw = reader.result;
+      if (file.type === 'image/gif' || file.type === 'image/svg+xml') {
+        resolve(raw);
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 1800;
+        if (img.width <= maxSide && img.height <= maxSide) {
+          resolve(raw);
+          return;
+        }
+        const ratio = Math.min(maxSide / img.width, maxSide / img.height);
+        const w = Math.round(img.width * ratio);
+        const h = Math.round(img.height * ratio);
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#faf8f3';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        try {
+          resolve(c.toDataURL('image/jpeg', 0.88));
+        } catch {
+          resolve(raw);
+        }
+      };
+      img.onerror = () => resolve(raw);
+      img.src = raw;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ============================================================
+   Shared procedural paper edges & jitter helpers
+   ============================================================ */
+function getSlabEdgeTexture(sheetsInSlab, slabHeightPx, seed){
+  const key = `${sheetsInSlab}_${Math.round(slabHeightPx * 2)}_${Math.round(seed % 17)}`;
+  if (edgeTexCache.has(key)) return edgeTexCache.get(key);
+
+  const w = 32;
+  const h = Math.max(4, Math.round(slabHeightPx * 2));
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d');
+
+  if (sheetsInSlab <= 1) {
+    const jitter = (hashSeed(seed * 7.1) - 0.5) * 14;
+    const r = Math.round(240 + jitter);
+    const g = Math.round(234 + jitter);
+    const b = Math.round(222 + jitter);
+    ctx.fillStyle = `rgb(${r},${g},${b})`;
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = 'rgba(255,253,248,0.45)';
+    ctx.fillRect(0, 0, w, 1);
+    ctx.fillStyle = 'rgba(110,98,80,0.28)';
+    ctx.fillRect(0, h - 1, w, 1);
+  } else {
+    ctx.fillStyle = '#ede7dc';
+    ctx.fillRect(0, 0, w, h);
+    const lines = Math.min(sheetsInSlab, Math.max(2, Math.round(h / 2.5)));
+    for (let i = 0; i < lines; i++) {
+      const sy = (i / lines) * h;
+      const sh = Math.max(1, h / lines);
+      const jitter = (hashSeed(seed + i * 11.3) - 0.5) * 16;
+      const r = Math.round(Math.min(252, Math.max(214, 240 + jitter)));
+      const g = Math.round(Math.min(248, Math.max(208, 234 + jitter)));
+      const b = Math.round(Math.min(240, Math.max(196, 222 + jitter)));
+      ctx.fillStyle = `rgb(${r},${g},${b})`;
+      ctx.fillRect(0, sy, w, Math.ceil(sh));
+      ctx.fillStyle = 'rgba(118,105,86,0.24)';
+      ctx.fillRect(0, sy + sh - 0.85, w, 0.85);
+    }
+  }
+  const url = c.toDataURL('image/png');
+  edgeTexCache.set(key, url);
+  return url;
+}
+
+function getItemJitter(item, isTopSheet = false){
+  const seed = (item.id || 1) * 17.31;
+  let dx = (hashSeed(seed + 1.1) - 0.5) * 20.0;
+  let dy = (hashSeed(seed + 2.7) - 0.5) * 17.0;
+  let rz = (hashSeed(seed + 4.3) - 0.5) * 7.8;
+  if (isTopSheet) {
+    dx *= 0.55;
+    dy *= 0.55;
+    rz *= 0.68;
+  }
+  return { dx, dy, rz, seed };
+}
+
+function computeSlabsFromBase(items, zBottom, totalDepth, topHeroUrl = null, isIncomingBundle = false){
+  const total = items.length;
+  if (!total || totalDepth <= 0.1) return [];
+  const count = Math.min(total, MAX_SLABS);
+  const gap = count > 1 ? SLAB_GAP : 0;
+  const usable = Math.max(0.8, totalDepth - gap * (count - 1));
+  const chunkSize = Math.ceil(total / count);
+
+  const chunks = [];
+  for (let i = 0; i < total; i += chunkSize) {
+    chunks.push(items.slice(i, i + chunkSize));
+  }
+
+  let zCursor = zBottom;
+  const slabs = [];
+  for (let idx = 0; idx < chunks.length; idx++) {
+    const chunk = chunks[idx];
+    const sheets = chunk.length;
+    const sh = Math.max(0.9, usable * (sheets / total));
+    const zCenter = zCursor + sh / 2;
+    const seed = (chunk[0].id || (idx + 1) * 13) * 17.31 + (isIncomingBundle ? 7.7 : 0);
+
+    let dx = (hashSeed(seed + 1.1) - 0.5) * 22.0;
+    let dy = (hashSeed(seed + 2.7) - 0.5) * 18.0;
+    let rz = (hashSeed(seed + 4.3) - 0.5) * 8.4;
+    if (idx === chunks.length - 1 && topHeroUrl) {
+      dx *= 0.52;
+      dy *= 0.52;
+      rz *= 0.66;
+    }
+
+    slabs.push({
+      items: chunk, sheets, sh, zCenter, dx, dy, rz, seed,
+      isTop: idx === chunks.length - 1,
+      isBottom: idx === 0
+    });
+    zCursor += sh + gap;
+  }
+  return slabs;
+}
+
+function buildSlabDOM(s, includeBottomFace, heroUrl, isClickable = false){
+  const el = document.createElement('div');
+  el.className = 'slab';
+  el.style.setProperty('--sh', s.sh.toFixed(2) + 'px');
+  el.style.transform = `translate3d(${s.dx.toFixed(2)}px,${s.dy.toFixed(2)}px,${s.zCenter.toFixed(2)}px) rotateZ(${s.rz.toFixed(2)}deg)`;
+
+  const tone = Math.round((hashSeed(s.seed + 5.9) - 0.5) * 11);
+  el.style.setProperty('--slab-top-bg', `rgb(${248 + Math.round(tone * 0.4)},${244 + Math.round(tone * 0.4)},${236 + Math.round(tone * 0.5)})`);
+  el.style.setProperty('--slab-border', `rgb(${202 + tone},${194 + tone},${180 + tone})`);
+
+  if (includeBottomFace) {
+    const bot = document.createElement('div');
+    bot.className = 'slab-face slab-bottom';
+    el.appendChild(bot);
+  }
+
+  const edgeTex = getSlabEdgeTexture(s.sheets, s.sh, s.seed);
+  for (const dir of ['back', 'left', 'right', 'front']) {
+    const side = document.createElement('div');
+    side.className = `slab-face slab-side slab-${dir}`;
+    side.style.backgroundImage = `url(${edgeTex})`;
+    el.appendChild(side);
+  }
+
+  const top = document.createElement('div');
+  top.className = 'slab-face slab-top' + (heroUrl ? ' is-hero' : '') + (isClickable ? ' clickable' : '');
+  if (heroUrl) {
+    const img = document.createElement('img');
+    img.src = heroUrl;
+    img.alt = '';
+    img.draggable = false;
+    top.appendChild(img);
+  }
+  el.appendChild(top);
+  return el;
+}
+
+function buildSlabGroupDOM(items, zBottom, depthPx, includeBottomFace = true, heroUrl = null, isIncoming = false){
+  const group = document.createElement('div');
+  group.className = 'slab-layer-group';
+  const slabs = computeSlabsFromBase(items, zBottom, depthPx, heroUrl, isIncoming);
+  for (const s of slabs) {
+    const el = buildSlabDOM(s, includeBottomFace && s.isBottom, s.isTop ? heroUrl : null, false);
+    group.appendChild(el);
+  }
+  return group;
+}
+
+/* ============================================================
+   EXACT PERSPECTIVE RAY-PLANE INTERSECTION (CSS perspective: 1400px)
+   Maps screen cursor (clientX, clientY) accurately onto local plane Z = planeZ
+   under transform: scale(fit) rotateX(rx) rotateZ(rz)
+   ============================================================ */
+function screenPointToLocalPlane(clientX, clientY, stageEl, rxDeg, rzDeg, fit, planeZ){
+  const rect = stageEl.getBoundingClientRect();
+  // Stage origin relative to viewport center of perspective-origin: 50% 48%
+  const ox = rect.left + rect.width * 0.5;
+  const oy = rect.top + rect.height * 0.48;
+  const sx = clientX - ox;
+  const sy = clientY - oy;
+
+  // Camera sits at (0, 0, P) looking down -Z axis
+  const P = PERSPECTIVE;
+  // Ray direction in world space (before scale/rotate): d = (sx, sy, -P)
+  // Transform ray origin O=(0,0,P) and direction D=(sx,sy,-P) into monolith local space:
+  // World = S(fit) * Rx(rx) * Rz(rz) * Local
+  // Local = Rz(-rz) * Rx(-rx) * S(1/fit) * World
+  const rx = rxDeg * Math.PI / 180;
+  const rz = rzDeg * Math.PI / 180;
+  const crx = Math.cos(rx), srx = Math.sin(rx);
+  const crz = Math.cos(rz), srz = Math.sin(rz);
+  const invFit = 1 / Math.max(0.2, fit);
+
+  function worldToLocal(wx, wy, wz){
+    const x1 = wx * invFit;
+    const y1 = wy * invFit;
+    const z1 = wz * invFit;
+    // Rx(-rx)
+    const x2 = x1;
+    const y2 = y1 * crx + z1 * srx;
+    const z2 = -y1 * srx + z1 * crx;
+    // Rz(-rz)
+    return {
+      x: x2 * crz + y2 * srz,
+      y: -x2 * srz + y2 * crz,
+      z: z2
+    };
+  }
+
+  const oL = worldToLocal(0, 0, P);
+  const dL = worldToLocal(sx, sy, -P);
+
+  if (Math.abs(dL.z) < 1e-4) return null;
+  const t = (planeZ - oL.z) / dL.z;
+  return {
+    x: oL.x + t * dL.x,
+    y: oL.y + t * dL.y
+  };
+}
+
+/* ============================================================
+   REUSABLE INSPECTOR ENGINE (3D Stack + Flat Gallery)
+   Used identically by TOTAL tab AND every ARCHIVE day detail
+   ============================================================ */
+const PRESETS = {
+  iso:  { rx: 56,   rz: 32 },
+  side: { rx: 88.5, rz: 0  },
+  top:  { rx: 2,    rz: 0  }
+};
+
+function createInspector(mountEl, config){
+  // config: { label, scope, isArchiveDetail, onBack }
+  const state = {
+    mode: 'stack',          // 'stack' | 'gallery'
+    items: [],
+    scope: config.scope || 'ALL',
+    rotX: PRESETS.iso.rx,
+    rotZ: PRESETS.iso.rz,
+    fullDepth: 0,
+    currentDepth: 0,
+    fit: 1,
+    peeled: [],             // [{ id, localX, localY, z, rz, restDx, restDy, restZ, restRz }]
+    isRestacking: false,
+    isOrbiting: false,
+    orbitStartX: 0, orbitStartY: 0, orbitStartRX: 0, orbitStartRZ: 0
+  };
+
+  mountEl.innerHTML = `
+    <div class="inspector">
+      <div class="inspector-bar">
+        <div class="inspector-left">
+          ${config.isArchiveDetail
+            ? `<button class="back-btn" type="button" data-role="back">← ARCHIVE</button>`
+            : `<span class="section-label">${config.label}</span>`}
+        </div>
+        ${config.isArchiveDetail ? `<div class="inspector-center" data-role="centerDate"></div>` : ''}
+        <div class="mode-toggle" role="group" aria-label="视图模式">
+          <button class="mode-btn active" data-mode="stack" type="button" aria-label="3D 堆叠">
+            <svg viewBox="0 0 16 16"><path d="M8 2 14 5.2 8 8.4 2 5.2 8 2Z"/><path d="M2 8.2 8 11.4l6-3.2"/><path d="M2 11.1 8 14.3l6-3.2"/></svg>
+          </button>
+          <button class="mode-btn" data-mode="gallery" type="button" aria-label="平面画廊">
+            <svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx=".4"/><rect x="9" y="2" width="5" height="5" rx=".4"/><rect x="2" y="9" width="5" height="5" rx=".4"/><rect x="9" y="9" width="5" height="5" rx=".4"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="stack-panel" data-role="stackPanel">
+        <div class="stack-stage" data-role="stage">
+          <div class="shelf-line" data-role="shelf"></div>
+          <div class="monolith-wrap" data-role="wrap">
+            <div class="monolith smooth" data-role="mono"></div>
+          </div>
+        </div>
+
+        <div class="total-controls" role="group" aria-label="视角">
+          <button class="angle-btn active" data-view="iso" type="button" aria-label="斜视">
+            <svg viewBox="0 0 18 18"><path d="M9 2.5 15 6v6l-6 3.5L3 12V6l6-3.5Z"/><path d="M3 6l6 3.5L15 6"/><path d="M9 9.5v6"/></svg>
+          </button>
+          <button class="angle-btn" data-view="side" type="button" aria-label="侧视">
+            <svg viewBox="0 0 18 18"><path d="M3 6h12"/><path d="M3 9h12"/><path d="M3 12h12"/><path d="M2 14.5h14"/></svg>
+          </button>
+          <button class="angle-btn" data-view="top" type="button" aria-label="俯视">
+            <svg viewBox="0 0 18 18"><rect x="4" y="2.8" width="10" height="12.4" rx=".5"/></svg>
+          </button>
+          <span class="ctrl-sep" aria-hidden="true"></span>
+          <button class="restack-btn" data-role="restack" type="button" disabled aria-label="归位">
+            <svg viewBox="0 0 16 16"><path d="M3 7.5A5 5 0 1 1 4.6 11.4"/><path d="M3 4.2v3.4h3.4"/></svg>
+            <span>归位</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="gallery-panel" data-role="galleryPanel" style="display:none">
+        <div class="gallery-grid" data-role="galleryGrid"></div>
+      </div>
+
+      <div class="inspector-meta">
+        <div class="meta-num" data-role="count">00</div>
+        <div class="meta-span" data-role="span"></div>
+      </div>
+    </div>
+  `;
+
+  const el = {
+    backBtn: mountEl.querySelector('[data-role="back"]'),
+    centerDate: mountEl.querySelector('[data-role="centerDate"]'),
+    modeBtns: mountEl.querySelectorAll('.mode-btn'),
+    stackPanel: mountEl.querySelector('[data-role="stackPanel"]'),
+    galleryPanel: mountEl.querySelector('[data-role="galleryPanel"]'),
+    galleryGrid: mountEl.querySelector('[data-role="galleryGrid"]'),
+    stage: mountEl.querySelector('[data-role="stage"]'),
+    shelf: mountEl.querySelector('[data-role="shelf"]'),
+    wrap: mountEl.querySelector('[data-role="wrap"]'),
+    mono: mountEl.querySelector('[data-role="mono"]'),
+    angleBtns: mountEl.querySelectorAll('.angle-btn'),
+    restackBtn: mountEl.querySelector('[data-role="restack"]'),
+    count: mountEl.querySelector('[data-role="count"]'),
+    span: mountEl.querySelector('[data-role="span"]')
+  };
+
+  if (el.backBtn && config.onBack) {
+    el.backBtn.onclick = config.onBack;
+  }
+
+  function sanitizePeeled(){
+    const validIds = new Set(state.items.map(it => it.id));
+    state.peeled = state.peeled.filter(p => validIds.has(p.id));
+    while (state.peeled.length > Math.max(0, state.items.length - 1)) {
+      state.peeled.pop();
+    }
+  }
+
+  function updateMeta(overrideItems){
+    const list = overrideItems ?? state.items;
+    el.count.textContent = pad2(list.length);
+    if (!list.length) {
+      el.span.textContent = '';
+      if (el.centerDate) el.centerDate.textContent = '';
+      return;
+    }
+    const days = [...new Set(list.map(it => it.day))].sort();
+    el.span.textContent = days.length === 1
+      ? fmtDate(days[0])
+      : `${fmtDate(days[0])} — ${fmtDate(days[days.length - 1])}`;
+    if (el.centerDate && days.length) el.centerDate.textContent = fmtDate(days[0]);
+  }
+
+  function updateRestackBtn(){
+    el.restackBtn.disabled = state.peeled.length === 0 || state.isRestacking || isAnimatingCommit;
+  }
+
+  function computeFit(){
+    const vw = window.innerWidth;
+    const stageH = el.stage.clientHeight || 440;
+    const stageW = el.stage.clientWidth || vw;
+    const availW = stageW * (vw < 640 ? 0.88 : 0.72);
+    const availH = stageH * 0.78;
+    const rz = state.rotZ * Math.PI / 180;
+    const hx = (BASE_W / 2) * Math.abs(Math.cos(rz)) + (BASE_H / 2) * Math.abs(Math.sin(rz));
+    const scaleByW = availW / Math.max(240, hx * 2.2);
+    const scaleByH = availH / Math.max(290, state.fullDepth + 210);
+    return clamp(Math.min(scaleByW, scaleByH), 0.45, 1.04);
+  }
+
+  function applyStageTransform(smooth = false){
+    state.fit = computeFit();
+    el.wrap.style.setProperty('--fit-scale', state.fit.toFixed(3));
+    if (smooth) el.mono.classList.add('smooth');
+    else el.mono.classList.remove('smooth');
+    el.mono.style.transform = `rotateX(${state.rotX.toFixed(2)}deg) rotateZ(${state.rotZ.toFixed(2)}deg)`;
+
+    const stageH = el.stage.clientHeight || 420;
+    const halfVisualH = (state.fullDepth * state.fit) / 2;
+    el.shelf.style.top = `${Math.round(stageH / 2 + halfVisualH + 2)}px`;
+    el.shelf.classList.toggle('visible', state.rotX >= 74 && state.items.length > 0);
+  }
+
+  /* Overlap-aware Z layering: only bump a dropped card's Z upward if it actually overlaps another pulled-out sheet */
+  function computeDropZ(dropX, dropY, excludeId){
+    const baseZ = -state.fullDepth / 2 + SHEET_THICK / 2 + 1.2;
+    let maxOverlapZ = baseZ - (SHEET_THICK + 1.6);
+    const threshX = BASE_W * 0.82;
+    const threshY = BASE_H * 0.82;
+    for (const p of state.peeled) {
+      if (p.id === excludeId) continue;
+      if (Math.abs(dropX - p.localX) < threshX && Math.abs(dropY - p.localY) < threshY) {
+        if (p.z > maxOverlapZ) maxOverlapZ = p.z;
+      }
+    }
+    return maxOverlapZ < baseZ ? baseZ : maxOverlapZ + SHEET_THICK + 1.6;
+  }
+
+  /* Check whether local (x, y) is inside the central stack footprint */
+  function isInsideStackFootprint(x, y){
+    return Math.abs(x) < BASE_W * 0.48 && Math.abs(y) < BASE_H * 0.48;
+  }
+
+  /* Bind free drag-to-place interaction for the top stack card OR any already pulled-out sheet */
+  function bindCardDrag(cardEl, item, opts){
+    // opts: { isPeeled, entry, restData, canPeel }
+    let dragging = false;
+    let moved = 0;
+    let sx0 = 0, sy0 = 0;
+    let grabOffsetX = 0, grabOffsetY = 0;
+    const initData = opts.isPeeled
+      ? { dx: opts.entry.localX, dy: opts.entry.localY, z: opts.entry.z, rz: opts.entry.rz }
+      : { dx: opts.restData.dx, dy: opts.restData.dy, z: opts.restData.zCenter, rz: opts.restData.rz };
+    let curX = initData.dx, curY = initData.dy, curZ = initData.z, curRz = initData.rz;
+
+    cardEl.addEventListener('pointerdown', e => {
+      if (isAnimatingCommit || state.isRestacking || e.button !== 0) return;
+      e.stopPropagation();
+      dragging = true;
+      moved = 0;
+      sx0 = e.clientX;
+      sy0 = e.clientY;
+      curX = initData.dx;
+      curY = initData.dy;
+      curZ = initData.z;
+      curRz = initData.rz;
+
+      // Exact perspective ray-plane intersection grab offset so card never jumps
+      if (state.rotX < 76) {
+        const hit = screenPointToLocalPlane(e.clientX, e.clientY, el.stage, state.rotX, state.rotZ, state.fit, initData.z);
+        if (hit) {
+          grabOffsetX = initData.dx - hit.x;
+          grabOffsetY = initData.dy - hit.y;
+        } else {
+          grabOffsetX = 0; grabOffsetY = 0;
+        }
+      }
+
+      cardEl.classList.add('dragging-card');
+      cardEl.setPointerCapture(e.pointerId);
+    });
+
+    cardEl.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      e.stopPropagation();
+      const dxScreen = e.clientX - sx0;
+      const dyScreen = e.clientY - sy0;
+      moved = Math.max(moved, Math.hypot(dxScreen, dyScreen));
+      if (moved < 5) return;
+
+      if (state.rotX >= 76) {
+        // Near side elevation: gentle elastic peek only
+        curX = initData.dx + dxScreen * 0.2;
+        curY = initData.dy;
+        curZ = initData.z + 2;
+      } else {
+        const hit = screenPointToLocalPlane(e.clientX, e.clientY, el.stage, state.rotX, state.rotZ, state.fit, initData.z);
+        if (!hit) return;
+        const resist = (!opts.isPeeled && !opts.canPeel) ? 0.22 : 1;
+        curX = initData.dx + (hit.x + grabOffsetX - initData.dx) * resist;
+        curY = initData.dy + (hit.y + grabOffsetY - initData.dy) * resist;
+        curZ = initData.z + (opts.isPeeled ? 10 : (opts.canPeel ? 8 : 2.5));
+        curRz = initData.rz + clamp(dxScreen * 0.025, -8, 8) * resist;
+      }
+      cardEl.style.transform = `translate3d(${curX.toFixed(2)}px,${curY.toFixed(2)}px,${curZ.toFixed(2)}px) rotateZ(${curRz.toFixed(2)}deg)`;
+    });
+
+    function finish(e){
+      if (!dragging) return;
+      dragging = false;
+      e.stopPropagation();
+      cardEl.classList.remove('dragging-card');
+      try { cardEl.releasePointerCapture(e.pointerId); } catch {}
+
+      // Click/tap -> open lightbox directly to this drawing
+      if (moved < 7) {
+        cardEl.style.transform = `translate3d(${initData.dx.toFixed(2)}px,${initData.dy.toFixed(2)}px,${initData.z.toFixed(2)}px) rotateZ(${initData.rz.toFixed(2)}deg)`;
+        const idx = state.items.findIndex(x => x.id === item.id);
+        if (idx >= 0) openViewer(state.scope, state.items, idx);
+        return;
+      }
+
+      if (state.rotX >= 76) {
+        cardEl.style.transform = `translate3d(${initData.dx.toFixed(2)}px,${initData.dy.toFixed(2)}px,${initData.z.toFixed(2)}px) rotateZ(${initData.rz.toFixed(2)}deg)`;
+        return;
+      }
+
+      const distFromOrigin = Math.hypot(curX, curY);
+      if (!opts.isPeeled) {
+        // Dragging top card off the stack: leave at EXACT drop (X, Y)! Zero snapping!
+        const shouldPeel = opts.canPeel && (!isInsideStackFootprint(curX, curY) || distFromOrigin >= 105);
+        if (shouldPeel) {
+          const dropZ = computeDropZ(curX, curY, item.id);
+          const naturalRz = initData.rz + clamp((e.clientX - sx0) * 0.015, -5, 5);
+          state.peeled.push({
+            id: item.id,
+            localX: curX,
+            localY: curY,
+            z: dropZ,
+            rz: naturalRz,
+            restDx: opts.restData.dx,
+            restDy: opts.restData.dy,
+            restZ: opts.restData.zCenter,
+            restRz: opts.restData.rz
+          });
+          renderStack();
+        } else {
+          cardEl.style.transform = `translate3d(${initData.dx.toFixed(2)}px,${initData.dy.toFixed(2)}px,${initData.z.toFixed(2)}px) rotateZ(${initData.rz.toFixed(2)}deg)`;
+        }
+      } else {
+        // Moving an already pulled-out sheet:
+        // If dropped back inside central stack footprint -> softly glide back onto the stack!
+        if (isInsideStackFootprint(curX, curY)) {
+          cardEl.classList.add('restacking');
+          cardEl.style.transform = `translate3d(${opts.entry.restDx.toFixed(2)}px,${opts.entry.restDy.toFixed(2)}px,${opts.entry.restZ.toFixed(2)}px) rotateZ(${opts.entry.restRz.toFixed(2)}deg)`;
+          setTimeout(() => {
+            state.peeled = state.peeled.filter(p => p.id !== item.id);
+            renderStack();
+          }, 380);
+        } else {
+          // Stay at EXACT new (X, Y) drop position! Overlap-aware Z only.
+          opts.entry.localX = curX;
+          opts.entry.localY = curY;
+          opts.entry.rz = curRz;
+          opts.entry.z = computeDropZ(curX, curY, item.id);
+          cardEl.style.transform = `translate3d(${opts.entry.localX.toFixed(2)}px,${opts.entry.localY.toFixed(2)}px,${opts.entry.z.toFixed(2)}px) rotateZ(${opts.entry.rz.toFixed(2)}deg)`;
+        }
+      }
+    }
+
+    cardEl.addEventListener('pointerup', finish);
+    cardEl.addEventListener('pointercancel', finish);
+  }
+
+  function renderStack(){
+    el.mono.innerHTML = '';
+    sanitizePeeled();
+    const total = state.items.length;
+    updateMeta();
+    updateRestackBtn();
+    el.stage.classList.toggle('empty', total === 0);
+
+    state.fullDepth = calcTotalDepth(total);
+    const peeledIds = new Set(state.peeled.map(p => p.id));
+    const remaining = state.items.filter(it => !peeledIds.has(it.id));
+    const remCount = remaining.length;
+    state.currentDepth = calcTotalDepth(remCount);
+
+    el.mono.style.setProperty('--d', state.fullDepth.toFixed(2) + 'px');
+    el.mono.style.setProperty('--floor-z', (-state.fullDepth / 2 - 2).toFixed(2) + 'px');
+    el.mono.style.setProperty('--ao-z', (-state.fullDepth / 2 - 1).toFixed(2) + 'px');
+
+    applyStageTransform(false);
+
+    if (!total) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-monolith-outline';
+      el.mono.appendChild(empty);
+      return;
+    }
+
+    const floorShadow = document.createElement('div');
+    floorShadow.className = 'stack-floor-shadow';
+    const floorAO = document.createElement('div');
+    floorAO.className = 'stack-floor-ao';
+    el.mono.append(floorShadow, floorAO);
+
+    const zBottom = -state.fullDepth / 2;
+
+    if (remCount >= 2) {
+      const topItem = remaining[remCount - 1];
+      const nextItem = remaining[remCount - 2];
+      const underItems = remaining.slice(0, remCount - 1);
+      const underDepth = Math.max(SHEET_THICK, state.currentDepth - SHEET_THICK - SLAB_GAP);
+
+      if (underItems.length >= 2) {
+        const deepItems = underItems.slice(0, underItems.length - 1);
+        const deepDepth = Math.max(1.6, underDepth - SHEET_THICK - SLAB_GAP);
+        el.mono.appendChild(buildSlabGroupDOM(deepItems, zBottom, deepDepth, true, null, false));
+
+        const nj = getItemJitter(nextItem, true);
+        const nextZ = zBottom + deepDepth + SLAB_GAP + SHEET_THICK / 2;
+        el.mono.appendChild(buildSlabDOM({
+          sheets: 1, sh: SHEET_THICK, zCenter: nextZ,
+          dx: nj.dx, dy: nj.dy, rz: nj.rz, seed: nj.seed
+        }, false, nextItem.url, false));
+      } else {
+        const nj = getItemJitter(nextItem, true);
+        el.mono.appendChild(buildSlabDOM({
+          sheets: 1, sh: SHEET_THICK, zCenter: zBottom + SHEET_THICK / 2,
+          dx: nj.dx, dy: nj.dy, rz: nj.rz, seed: nj.seed
+        }, true, nextItem.url, false));
+      }
+
+      const tj = getItemJitter(topItem, true);
+      const topZ = zBottom + Math.max(SHEET_THICK, underDepth) + SLAB_GAP + SHEET_THICK / 2;
+      const topData = {
+        sheets: 1, sh: SHEET_THICK, zCenter: topZ,
+        dx: tj.dx, dy: tj.dy, rz: tj.rz, seed: tj.seed
+      };
+      const topEl = buildSlabDOM(topData, false, topItem.url, true);
+      topEl.classList.add('interactive-card');
+      topEl.style.transform = `translate3d(${tj.dx.toFixed(2)}px,${tj.dy.toFixed(2)}px,${topZ.toFixed(2)}px) rotateZ(${tj.rz.toFixed(2)}deg)`;
+      bindCardDrag(topEl, topItem, { isPeeled: false, restData: topData, canPeel: true });
+      el.mono.appendChild(topEl);
+    } else if (remCount === 1) {
+      const onlyItem = remaining[0];
+      const oj = getItemJitter(onlyItem, true);
+      const onlyZ = zBottom + SHEET_THICK / 2;
+      const onlyData = {
+        sheets: 1, sh: SHEET_THICK, zCenter: onlyZ,
+        dx: oj.dx, dy: oj.dy, rz: oj.rz, seed: oj.seed
+      };
+      const onlyEl = buildSlabDOM(onlyData, true, onlyItem.url, true);
+      onlyEl.classList.add('interactive-card');
+      onlyEl.style.transform = `translate3d(${oj.dx.toFixed(2)}px,${oj.dy.toFixed(2)}px,${onlyZ.toFixed(2)}px) rotateZ(${oj.rz.toFixed(2)}deg)`;
+      bindCardDrag(onlyEl, onlyItem, { isPeeled: false, restData: onlyData, canPeel: false });
+      el.mono.appendChild(onlyEl);
+    }
+
+    // Render all pulled-out sheets freely at their exact dropped local (X, Y, Z)
+    for (const entry of state.peeled) {
+      const item = state.items.find(it => it.id === entry.id);
+      if (!item) continue;
+      const cardEl = buildSlabDOM({
+        sheets: 1, sh: SHEET_THICK, zCenter: entry.z,
+        dx: entry.localX, dy: entry.localY, rz: entry.rz,
+        seed: (item.id || 1) * 17.31
+      }, false, item.url, true);
+      cardEl.classList.add('interactive-card');
+      cardEl.dataset.peelId = String(entry.id);
+      cardEl.style.transform = `translate3d(${entry.localX.toFixed(2)}px,${entry.localY.toFixed(2)}px,${entry.z.toFixed(2)}px) rotateZ(${entry.rz.toFixed(2)}deg)`;
+
+      const cShadow = document.createElement('div');
+      cShadow.className = 'slab-card-shadow';
+      cardEl.appendChild(cShadow);
+
+      bindCardDrag(cardEl, item, { isPeeled: true, entry });
+      el.mono.appendChild(cardEl);
+    }
+  }
+
+  function renderGallery(){
+    el.galleryGrid.innerHTML = '';
+    updateMeta();
+    if (!state.items.length) {
+      el.galleryGrid.innerHTML = '<div class="gallery-empty">—</div>';
+      return;
+    }
+    // Newest first, zero filenames, zero labels, zero dates, zero numbers on or beneath tiles
+    const newestFirst = [...state.items].reverse();
+    newestFirst.forEach((item, revIdx) => {
+      const tile = document.createElement('button');
+      tile.type = 'button';
+      tile.className = 'gallery-tile';
+      tile.setAttribute('aria-label', '查看');
+      const img = document.createElement('img');
+      img.src = item.url;
+      img.alt = '';
+      img.loading = 'lazy';
+      tile.appendChild(img);
+      const origIdx = state.items.length - 1 - revIdx;
+      tile.onclick = () => openViewer(state.scope, state.items, origIdx);
+      el.galleryGrid.appendChild(tile);
+    });
+  }
+
+  function setMode(mode){
+    state.mode = mode;
+    el.modeBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+    el.stackPanel.style.display = mode === 'stack' ? 'flex' : 'none';
+    el.galleryPanel.style.display = mode === 'gallery' ? 'block' : 'none';
+    if (mode === 'stack') renderStack();
+    else renderGallery();
+  }
+
+  el.modeBtns.forEach(b => {
+    b.onclick = () => setMode(b.dataset.mode);
+  });
+
+  el.angleBtns.forEach(btn => {
+    btn.onclick = () => {
+      const p = PRESETS[btn.dataset.view];
+      if (!p) return;
+      state.rotX = p.rx;
+      state.rotZ = p.rz;
+      el.angleBtns.forEach(b => b.classList.toggle('active', b === btn));
+      applyStageTransform(true);
+    };
+  });
+
+  async function restackAll(){
+    if (state.isRestacking || isAnimatingCommit || !state.peeled.length) return;
+    state.isRestacking = true;
+    updateRestackBtn();
+    const toReturn = [...state.peeled].reverse();
+    for (let i = 0; i < toReturn.length; i++) {
+      const entry = toReturn[i];
+      const cardEl = el.mono.querySelector(`.slab[data-peel-id="${entry.id}"]`);
+      if (cardEl) {
+        cardEl.classList.add('restacking');
+        cardEl.style.transform = `translate3d(${entry.restDx.toFixed(2)}px,${entry.restDy.toFixed(2)}px,${entry.restZ.toFixed(2)}px) rotateZ(${entry.restRz.toFixed(2)}deg)`;
+      }
+      if (i < toReturn.length - 1) await wait(75);
+    }
+    await wait(540);
+    state.peeled = [];
+    state.isRestacking = false;
+    renderStack();
+  }
+  el.restackBtn.onclick = restackAll;
+
+  // Background drag-to-orbit
+  el.stage.addEventListener('pointerdown', e => {
+    if (!state.items.length || isAnimatingCommit || state.isRestacking) return;
+    state.isOrbiting = true;
+    state.orbitStartX = e.clientX;
+    state.orbitStartY = e.clientY;
+    state.orbitStartRX = state.rotX;
+    state.orbitStartRZ = state.rotZ;
+    el.stage.classList.add('dragging');
+    el.stage.setPointerCapture(e.pointerId);
+  });
+  el.stage.addEventListener('pointermove', e => {
+    if (!state.isOrbiting) return;
+    const dx = e.clientX - state.orbitStartX;
+    const dy = e.clientY - state.orbitStartY;
+    if (Math.hypot(dx, dy) >= 4) {
+      el.angleBtns.forEach(b => b.classList.remove('active'));
+    }
+    state.rotZ = state.orbitStartRZ - dx * 0.42;
+    state.rotX = clamp(state.orbitStartRX - dy * 0.36, 0, 89.5);
+    applyStageTransform(false);
+  });
+  function endOrbit(e){
+    if (!state.isOrbiting) return;
+    state.isOrbiting = false;
+    el.stage.classList.remove('dragging');
+    try { el.stage.releasePointerCapture(e.pointerId); } catch {}
+  }
+  el.stage.addEventListener('pointerup', endOrbit);
+  el.stage.addEventListener('pointercancel', endOrbit);
+
+  return {
+    state,
+    el,
+    setData(items, scope){
+      state.items = items || [];
+      if (scope !== undefined) state.scope = scope;
+      if (state.mode === 'stack') renderStack();
+      else renderGallery();
+    },
+    setMode,
+    renderStack,
+    renderGallery,
+    applyStageTransform,
+    updateMeta,
+    restackAll,
+    clearPeeled(){ state.peeled = []; },
+    resetAngleToIso(){
+      state.rotX = PRESETS.iso.rx;
+      state.rotZ = PRESETS.iso.rz;
+      el.angleBtns.forEach(b => b.classList.toggle('active', b.dataset.view === 'iso'));
+    }
+  };
+}
+
+// Instantiate the two reusable inspectors (TOTAL & ARCHIVE day detail)
+const totalInspector = createInspector($('totalInspectorMount'), {
+  label: 'TOTAL',
+  scope: 'ALL',
+  isArchiveDetail: false
+});
+
+const archiveDetailInspector = createInspector($('archiveDetailMount'), {
+  label: 'ARCHIVE',
+  scope: '',
+  isArchiveDetail: true,
+  onBack: closeArchiveDay
+});
+
+/* ============================================================
+   TODAY & ARCHIVE Index Rendering
+   ============================================================ */
+function makePlusSVG(){
+  return '<svg class="slot-plus" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.2v13.6M3.2 10h13.6"/></svg>';
+}
+
+function buildPileDOM(items, topItemIndex, seedBase, maxEdgeH = 22, showEdgeBlock = true){
+  const n = items.length;
+  const wrap = document.createElement('div');
+  wrap.className = 'pile-body';
+
+  const shadow = document.createElement('div');
+  shadow.className = 'pile-shadow';
+  wrap.appendChild(shadow);
+
+  if (showEdgeBlock && n >= 4) {
+    const edgeH = Math.min(maxEdgeH, Math.max(4, (n - 2) * 1.45));
+    const block = document.createElement('div');
+    block.className = 'pile-edge-band';
+    block.style.setProperty('--edge-h', edgeH.toFixed(1) + 'px');
+    const tilt = (hashSeed(seedBase + 91.3) - 0.5) * 2.4;
+    const shiftX = (hashSeed(seedBase + 43.1) - 0.5) * 3.5;
+    block.style.transform = `translate(${shiftX.toFixed(1)}px, 1px) rotate(${tilt.toFixed(2)}deg)`;
+    wrap.appendChild(block);
+  }
+
+  const extraCount = Math.min(Math.max(0, n - 1), 8);
+  for (let i = extraCount; i >= 1; i--) {
+    const sheet = document.createElement('div');
+    sheet.className = 'pile-sheet';
+    const rX = hashSeed(seedBase + i * 7.31) - 0.5;
+    const rY = hashSeed(seedBase + i * 13.73) - 0.5;
+    const rR = hashSeed(seedBase + i * 19.19) - 0.5;
+    const spread = Math.min(1.0, 0.58 + i * 0.08);
+    const tx = rX * 15.5 * spread;
+    const ty = i * 1.4 + rY * 5.8;
+    const rot = rR * 7.6;
+    const shade = Math.max(226, 249 - i * 2.7);
+    sheet.style.background = `rgb(${Math.round(shade)},${Math.round(shade - 4)},${Math.round(shade - 10)})`;
+    sheet.style.transform = `translate(${tx.toFixed(2)}px,${ty.toFixed(2)}px) rotate(${rot.toFixed(2)}deg)`;
+    wrap.appendChild(sheet);
+  }
+
+  const top = document.createElement('div');
+  top.className = 'pile-top';
+  const topRot = n === 1
+    ? (hashSeed(seedBase + 3.7) - 0.5) * 2.4
+    : (hashSeed(seedBase + 29.4) - 0.5) * 4.2;
+  top.style.transform = `rotate(${topRot.toFixed(2)}deg)`;
+  const img = document.createElement('img');
+  const chosen = items[Math.max(0, Math.min(n - 1, topItemIndex))];
+  img.src = chosen.url;
+  img.alt = '';
+  img.loading = 'lazy';
+  top.appendChild(img);
+  wrap.appendChild(top);
+
+  return wrap;
+}
+
+function renderToday(){
+  const triptych = $('triptych');
+  triptych.innerHTML = '';
+
+  const n = stagedList.length;
+  for (let s = 0; s < 3; s++) {
+    const shell = document.createElement('div');
+    shell.className = 'slot-shell';
+
+    const slot = document.createElement('div');
+    slot.className = 'slot';
+    slot.dataset.slot = String(s);
+    slot.setAttribute('role', 'button');
+    slot.setAttribute('tabindex', '0');
+
+    const frame = document.createElement('div');
+    frame.className = 'slot-frame';
+    frame.innerHTML = makePlusSVG();
+    slot.appendChild(frame);
+
+    if (n > s) {
+      const pileWrap = document.createElement('div');
+      pileWrap.className = 'slot-pile';
+      pileWrap.dataset.slotPile = String(s);
+
+      if (s < 2) {
+        pileWrap.appendChild(buildPileDOM([stagedList[s]], 0, (stagedList[s].id || s + 1) * 17.3, 0, false));
+      } else {
+        const slot3Items = stagedList.slice(2);
+        pileWrap.appendChild(buildPileDOM(slot3Items, 0, (stagedList[2].id || 9) * 23.1, 20, slot3Items.length >= 3));
+      }
+      slot.appendChild(pileWrap);
+      slot.onclick = () => {
+        if (isAnimatingCommit) return;
+        openViewer('STAGED', stagedList, s);
+      };
+    } else {
+      slot.onclick = () => {
+        if (isAnimatingCommit) return;
+        $('files').click();
+      };
+    }
+    slot.onkeydown = e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        slot.click();
+      }
+    };
+
+    const extra = document.createElement('div');
+    extra.className = 'slot-extra-num';
+    if (s === 2 && n > 3) extra.textContent = `+${n - 3}`;
+
+    shell.append(slot, extra);
+    triptych.appendChild(shell);
+  }
+
+  const today = localDayKey();
+  const todayCount = allRaw.filter(it => it.day === today).length;
+  const prog = $('progress');
+  prog.textContent = `${pad2(todayCount)} / ${pad2(DAILY_TARGET)}`;
+  prog.classList.toggle('done', todayCount >= DAILY_TARGET);
+
+  const stackBtn = $('stackBtn');
+  stackBtn.disabled = n === 0 || isAnimatingCommit;
+  stackBtn.classList.toggle('ready', n >= DAILY_TARGET);
+}
+
+function renderArchiveIndex(){
+  const grid = $('archiveGrid');
+  grid.innerHTML = '';
+  const daysDesc = Object.keys(archiveRecords).sort().reverse();
+  if (!daysDesc.length) {
+    grid.innerHTML = '<div class="archive-empty">—</div>';
+    return;
+  }
+  daysDesc.forEach((day, idx) => {
+    const items = archiveRecords[day];
+    const card = document.createElement('button');
+    card.className = 'day-card';
+    card.type = 'button';
+
+    const deck = document.createElement('div');
+    deck.className = 'deck';
+    deck.appendChild(buildPileDOM(items, items.length - 1, (idx + 1) * 31.7 + (items[0].id || 1) * 3.1, 22, true));
+
+    const meta = document.createElement('div');
+    meta.className = 'day-meta';
+    const dEl = document.createElement('span');
+    dEl.className = 'day-date';
+    dEl.textContent = fmtDate(day);
+    const nEl = document.createElement('span');
+    nEl.className = 'day-num';
+    nEl.textContent = pad2(items.length);
+    meta.append(dEl, nEl);
+
+    card.append(deck, meta);
+    card.onclick = () => openArchiveDay(day);
+    grid.appendChild(card);
+  });
+}
+
+function openArchiveDay(day){
+  activeArchiveDay = day;
+  $('archiveIndex').style.display = 'none';
+  $('archiveDetailMount').style.display = 'block';
+  archiveDetailInspector.clearPeeled();
+  archiveDetailInspector.resetAngleToIso();
+  archiveDetailInspector.setMode('stack');
+  archiveDetailInspector.setData(archiveRecords[day] || [], day);
+}
+
+function closeArchiveDay(){
+  activeArchiveDay = null;
+  $('archiveDetailMount').style.display = 'none';
+  $('archiveIndex').style.display = 'block';
+}
+
+async function reloadData(skipTotalRender = false){
+  const items = await dbGetAll();
+  items.sort((a, b) => a.id - b.id);
+  allRaw = items;
+  stagedList = items.filter(it => it.stacked === false);
+  stackedList = items.filter(it => it.stacked !== false);
+  archiveRecords = {};
+  for (const it of stackedList) {
+    (archiveRecords[it.day] ??= []).push(it);
+  }
+  renderToday();
+  renderArchiveIndex();
+  if (activeArchiveDay) {
+    const dayItems = archiveRecords[activeArchiveDay] || [];
+    if (!dayItems.length) closeArchiveDay();
+    else archiveDetailInspector.setData(dayItems, activeArchiveDay);
+  }
+  if (!skipTotalRender) {
+    totalInspector.setData(stackedList, 'ALL');
+  }
+}
+
+/* ============================================================
+   Tab Navigation
+   ============================================================ */
+function switchTab(tab, skipFade = false){
+  activeTab = tab;
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === tab);
+  });
+  const map = { today: 'viewToday', archive: 'viewArchive', total: 'viewTotal' };
+  Object.values(map).forEach(id => {
+    $(id).classList.remove('active', 'no-fade');
+  });
+  const target = $(map[tab]);
+  target.classList.add('active');
+  if (skipFade) target.classList.add('no-fade');
+
+  if (tab === 'total') {
+    requestAnimationFrame(() => totalInspector.applyStageTransform(false));
+  } else if (tab === 'archive' && activeArchiveDay) {
+    requestAnimationFrame(() => archiveDetailInspector.applyStageTransform(false));
+  }
+}
+
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.onclick = () => {
+    if (isAnimatingCommit) return;
+    if (btn.dataset.tab === 'archive' && activeTab === 'archive' && activeArchiveDay) {
+      closeArchiveDay();
+      return;
+    }
+    switchTab(btn.dataset.tab);
+  };
+});
+
+/* ============================================================
+   Two-Act Commit Animation (TODAY -> TOTAL)
+   ============================================================ */
+async function commitStagedWithAnimation(){
+  if (isAnimatingCommit || !stagedList.length) return;
+  isAnimatingCommit = true;
+  totalInspector.clearPeeled();
+  $('stackBtn').disabled = true;
+
+  const incoming = [...stagedList];
+  const prevStacked = [...stackedList];
+
+  // ACT 1: Gather Slots 0 & 2 inward onto Slot 1
+  const slotEls = [0, 1, 2].map(i => document.querySelector(`.slot[data-slot="${i}"]`));
+  const pileEls = [0, 1, 2].map(i => document.querySelector(`.slot-pile[data-slot-pile="${i}"]`));
+  const centerRect = slotEls[1].getBoundingClientRect();
+  const cx = centerRect.left + centerRect.width / 2;
+  const cy = centerRect.top + centerRect.height / 2;
+
+  document.querySelectorAll('.slot-extra-num').forEach(el => { el.style.opacity = '0'; });
+  if (pileEls[0]) {
+    const r0 = slotEls[0].getBoundingClientRect();
+    const dx0 = cx - (r0.left + r0.width / 2);
+    const dy0 = cy - (r0.top + r0.height / 2);
+    pileEls[0].classList.add('gathering', 'elevated');
+    pileEls[0].style.transform = `translate(${(dx0 - 3).toFixed(1)}px,${(dy0 + 2).toFixed(1)}px) rotate(-2.6deg) scale(1.015)`;
+  }
+  if (pileEls[1]) {
+    pileEls[1].classList.add('gathering');
+    pileEls[1].style.transform = `translate(0px,0px) rotate(1.1deg)`;
+  }
+  await wait(85);
+  if (pileEls[2]) {
+    const r2 = slotEls[2].getBoundingClientRect();
+    const dx2 = cx - (r2.left + r2.width / 2);
+    const dy2 = cy - (r2.top + r2.height / 2);
+    pileEls[2].classList.add('gathering', 'elevated');
+    pileEls[2].style.zIndex = '14';
+    pileEls[2].style.transform = `translate(${(dx2 + 4).toFixed(1)}px,${(dy2 - 2).toFixed(1)}px) rotate(2.3deg) scale(1.025)`;
+  }
+  await wait(690);
+
+  await dbMarkStacked(incoming);
+  await reloadData(true);
+
+  // ACT 2: Switch to TOTAL (no opacity fade!) and drop bundle from above
+  totalInspector.setMode('stack');
+  totalInspector.resetAngleToIso();
+  const st = totalInspector.state;
+  const tEl = totalInspector.el;
+
+  const prevCount = prevStacked.length;
+  const newCount = prevCount + incoming.length;
+  const prevDepth = calcTotalDepth(prevCount);
+  const newDepth = Math.max(prevDepth + 3.2, calcTotalDepth(newCount));
+  const incDepth = Math.max(3.2, newDepth - prevDepth);
+
+  st.fullDepth = newDepth;
+  st.currentDepth = newDepth;
+  tEl.mono.innerHTML = '';
+  tEl.mono.style.setProperty('--d', newDepth.toFixed(2) + 'px');
+  tEl.mono.style.setProperty('--floor-z', (-newDepth / 2 - 2).toFixed(2) + 'px');
+  tEl.mono.style.setProperty('--ao-z', (-newDepth / 2 - 1).toFixed(2) + 'px');
+  tEl.stage.classList.remove('empty');
+  totalInspector.updateMeta(prevStacked);
+
+  const floorShadow = document.createElement('div');
+  floorShadow.className = 'stack-floor-shadow';
+  const floorAO = document.createElement('div');
+  floorAO.className = 'stack-floor-ao';
+  tEl.mono.append(floorShadow, floorAO);
+
+  const zBottom = -newDepth / 2;
+  const baseTopZ = zBottom + prevDepth;
+  if (prevCount > 0) {
+    tEl.mono.appendChild(buildSlabGroupDOM(prevStacked, zBottom, prevDepth, true, prevStacked[prevCount - 1].url, false));
+  } else {
+    const empty = document.createElement('div');
+    empty.className = 'empty-monolith-outline';
+    empty.style.transform = `translateZ(${zBottom.toFixed(2)}px)`;
+    tEl.mono.appendChild(empty);
+  }
+
+  const castShadow = document.createElement('div');
+  castShadow.className = 'drop-cast-shadow';
+  castShadow.style.transform = `translateZ(${(baseTopZ + 0.6).toFixed(2)}px) scale(1.22)`;
+  tEl.mono.appendChild(castShadow);
+
+  const bundleWrap = document.createElement('div');
+  bundleWrap.className = 'incoming-bundle';
+  bundleWrap.style.transform = `translateZ(220px) rotateZ(-9deg) scale(1.03)`;
+  bundleWrap.appendChild(buildSlabGroupDOM(incoming, baseTopZ + SLAB_GAP, incDepth, false, incoming[incoming.length - 1].url, true));
+  tEl.mono.appendChild(bundleWrap);
+
+  switchTab('total', true);
+  totalInspector.applyStageTransform(false);
+
+  await wait(90);
+  requestAnimationFrame(() => {
+    bundleWrap.style.transform = `translateZ(0px) rotateZ(0deg) scale(1)`;
+    castShadow.style.opacity = '0.9';
+    castShadow.style.transform = `translateZ(${(baseTopZ + 0.6).toFixed(2)}px) scale(0.96)`;
+  });
+
+  await wait(870);
+  castShadow.style.opacity = '0';
+  await wait(120);
+
+  totalInspector.setData(stackedList, 'ALL');
+  isAnimatingCommit = false;
+  renderToday();
+}
+
+$('stackBtn').onclick = commitStagedWithAnimation;
+
+/* ============================================================
+   Lightbox Viewer (2-click inline delete)
+   ============================================================ */
+function resetDelBtn(){
+  clearTimeout(delArmedTimer);
+  delArmedTimer = null;
+  $('delBtn').classList.remove('armed');
+}
+function openViewer(scope, items, startIdx = 0){
+  if (!items || !items.length) return;
+  activeScope = scope;
+  activeItems = items;
+  activeIndex = startIdx;
+  resetDelBtn();
+  $('overlay').classList.add('open');
+  showViewerImage();
+}
+function closeViewer(){
+  resetDelBtn();
+  $('overlay').classList.remove('open');
+}
+function showViewerImage(){
+  if (!activeItems.length) {
+    closeViewer();
+    return;
+  }
+  activeIndex = (activeIndex + activeItems.length) % activeItems.length;
+  $('largeImg').src = activeItems[activeIndex].url;
+  $('viewerCount').textContent = `${pad2(activeIndex + 1)} / ${pad2(activeItems.length)}`;
+
+  const thumbs = $('thumbs');
+  thumbs.innerHTML = '';
+  activeItems.forEach((it, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    if (i === activeIndex) b.classList.add('active');
+    const img = document.createElement('img');
+    img.src = it.url;
+    img.alt = '';
+    img.loading = 'lazy';
+    b.appendChild(img);
+    b.onclick = () => {
+      resetDelBtn();
+      activeIndex = i;
+      showViewerImage();
+    };
+    thumbs.appendChild(b);
+  });
+  const activeThumb = thumbs.children[activeIndex];
+  if (activeThumb) activeThumb.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+}
+
+$('closeBtn').onclick = closeViewer;
+$('overlay').onclick = e => { if (e.target === $('overlay')) closeViewer(); };
+$('prevBtn').onclick = () => { resetDelBtn(); activeIndex--; showViewerImage(); };
+$('nextBtn').onclick = () => { resetDelBtn(); activeIndex++; showViewerImage(); };
+$('delBtn').onclick = async () => {
+  const btn = $('delBtn');
+  if (!btn.classList.contains('armed')) {
+    btn.classList.add('armed');
+    clearTimeout(delArmedTimer);
+    delArmedTimer = setTimeout(resetDelBtn, 3200);
+    return;
+  }
+  const target = activeItems[activeIndex];
+  resetDelBtn();
+  if (!target) return;
+  await dbDelete(target.id);
+  await reloadData();
+  if (activeScope === 'STAGED') activeItems = stagedList;
+  else if (activeScope === 'ALL') activeItems = stackedList;
+  else activeItems = archiveRecords[activeScope] || [];
+  if (activeIndex >= activeItems.length) activeIndex = Math.max(0, activeItems.length - 1);
+  showViewerImage();
+};
+
+document.addEventListener('keydown', e => {
+  if ($('overlay').classList.contains('open')) {
+    if (e.key === 'Escape') closeViewer();
+    if (e.key === 'ArrowLeft') $('prevBtn').click();
+    if (e.key === 'ArrowRight') $('nextBtn').click();
+    return;
+  }
+  if (e.key === 'Escape' && activeTab === 'archive' && activeArchiveDay) {
+    closeArchiveDay();
+    return;
+  }
+  if (e.key === 'r' || e.key === 'R') {
+    if (activeTab === 'total' && totalInspector.state.mode === 'stack') {
+      totalInspector.restackAll();
+    } else if (activeTab === 'archive' && activeArchiveDay && archiveDetailInspector.state.mode === 'stack') {
+      archiveDetailInspector.restackAll();
+    }
+  }
+});
+
+/* Upload handling (button + drag-and-drop onto 3-slot area) */
+async function ingestFiles(fileList){
+  if (isAnimatingCommit) return;
+  const files = [...fileList].filter(f => f.type.startsWith('image/'));
+  if (!files.length) return;
+  const day = localDayKey();
+  for (const file of files) {
+    const url = await fileToDataURL(file);
+    await dbAdd({ day, url, name: file.name, stacked: false });
+  }
+  await reloadData();
+}
+$('files').onchange = async e => {
+  await ingestFiles(e.target.files);
+  e.target.value = '';
+};
+
+const dropZone = $('todayDrop');
+['dragenter','dragover'].forEach(ev => {
+  dropZone.addEventListener(ev, e => {
+    e.preventDefault();
+    dropZone.classList.add('dragover');
+  });
+});
+['dragleave','drop'].forEach(ev => {
+  dropZone.addEventListener(ev, e => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+  });
+});
+dropZone.addEventListener('drop', async e => {
+  if (e.dataTransfer?.files?.length) await ingestFiles(e.dataTransfer.files);
+});
+
+window.addEventListener('resize', () => {
+  if (activeTab === 'total' && totalInspector.state.mode === 'stack') {
+    totalInspector.applyStageTransform(false);
+  } else if (activeTab === 'archive' && activeArchiveDay && archiveDetailInspector.state.mode === 'stack') {
+    archiveDetailInspector.applyStageTransform(false);
+  }
+});
+
+/* Init */
+(async () => {
+  try {
+    db = await openDB();
+    await reloadData();
+  } catch (err) {
+    console.error(err);
+    renderToday();
+    renderArchiveIndex();
+    totalInspector.setData([], 'ALL');
+  }
+})();
+</script>
+</body>
+</html>
